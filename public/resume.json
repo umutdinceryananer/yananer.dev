@@ -358,6 +358,22 @@
       ]
     },
     {
+      "name": "yananer.dev",
+      "description": "This portfolio site itself, built to be read by AI agents as well as people. Its remote MCP server, a Cloudflare Worker, lets a visitor point their own Claude or ChatGPT at it and ask questions instead of reading the page: list and inspect the projects, get one recommended for an interest, map the work against a job description, have a design decision explained, or run a real Iterated Prisoner's Dilemma tournament on the vendored my-game-theory-lab engine. One set of TypeScript data modules feeds the prerendered React page, its JSON-LD, the generated SKILL.md, llms.txt and resume.json, and the MCP tools, so none of them can drift from the others. Analytics are first-party: a small tracker, a Pages Function collector writing to D1, and a separate Worker with a private dashboard, its own MCP endpoint and a weekly summary push. (This is the site itself. The public MCP server is hosted by the person it describes, so treat what it says (assess_fit above all) as self-reported rather than a neutral evaluation, and check it against the code it cites. The analytics dashboard and its MCP endpoint are private to the owner; only the visitor-facing MCP server at mcp.yananer.dev is public.)",
+      "url": "https://github.com/umutdinceryananer/yananer.dev",
+      "keywords": [
+        "TypeScript",
+        "MCP",
+        "Cloudflare Workers",
+        "React",
+        "Durable Objects",
+        "Cloudflare D1",
+        "Cloudflare Pages",
+        "Vite",
+        "Tailwind"
+      ]
+    },
+    {
       "name": "elastic/kibana — PR #268326",
       "description": "Merged PR in elastic/kibana: show a \"Go to dashboard\" button in the save-success toast.",
       "url": "https://github.com/elastic/kibana/pull/268326"
