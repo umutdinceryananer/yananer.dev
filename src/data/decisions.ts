@@ -1,14 +1,19 @@
 // Single source of truth for architecture decisions ("how I think").
 //
 // PURE DATA — no React/JSX imports (same constraint as profile.ts / projects.ts).
-// Consumed BOTH by the React site (the "Design Decisions" section) AND, via a
-// relative re-import, by the MCP server's explain_decision tool (mcp/src/data/
-// decisions.ts), so the two never drift.
+// Consumed BOTH by the React site AND, via a relative re-import, by the MCP
+// server's explain_decision tool (mcp/src/data/decisions.ts), so the two never
+// drift.
 //
-// These are STERILIZED ADRs for hisar — a PRIVATE, in-development project with no
-// public code. They are self-reported and NOT independently verifiable, and must
-// always be rendered in a bucket separate from the verifiable public repos.
-// The MCP layer adds its own public-repo decisions (code-grounded) on top.
+// Two lists, kept apart on purpose:
+//   - siteDecisions: this site's own architecture. The code is public, so each
+//     one names the files that back it, and the Architecture panel on the
+//     yananer.dev card links them.
+//   - hisarDecisions: STERILIZED ADRs for hisar, a PRIVATE, in-development
+//     project with no public code. Self-reported and NOT independently
+//     verifiable, and always rendered in a bucket separate from the verifiable
+//     public work.
+// The MCP layer adds code-grounded decisions for the other public repos on top.
 
 export interface Decision {
   id: string
@@ -17,7 +22,7 @@ export interface Decision {
   summary?: string
   /** Extra search keys for fuzzy topic matching (besides the title). */
   topics: string[]
-  /** Project name (matches Project.name) or 'portfolio' / 'hisar'. */
+  /** Project name (matches Project.name). */
   repo: string
   /** The decision made. */
   decision: string
@@ -44,6 +49,107 @@ export interface Decision {
   featured?: boolean
   source: 'public-repo' | 'sterilized-adr'
 }
+
+// The order is the numbering: the Architecture panel marks each decision's box
+// in the diagram with its position in this list.
+export const siteDecisions: Decision[] = [
+  {
+    // Kept from when this decision lived only in the MCP server, so an agent
+    // that asked for it by id still finds it.
+    id: 'portfolio-single-source',
+    title: 'One set of data files feeds every surface',
+    summary:
+      'The page, its JSON-LD, SKILL.md, llms.txt, resume.json and the MCP server all read the same TypeScript modules, so none of them can say something the others do not.',
+    topics: ['single source of truth', 'codegen', 'skill.md', 'llms.txt', 'agent files', 'projects.ts', 'json-ld', 'drift'],
+    repo: 'yananer.dev',
+    decision:
+      'Profile, project and decision data lives once, in src/data/*.ts. The build renders the page and its JSON-LD from it and generates SKILL.md, llms.txt and resume.json; the MCP server imports the same modules and bundles them when it is deployed.',
+    rationale:
+      'This site is read by people, search engines and AI agents, and each of them needs the same facts in a different shape. Copies drift: a renamed project or a new caveat reaches one surface and not the others, and nothing notices. With one source an edit lands everywhere at once, and because the codegen is deterministic, the generated files change only when the data does.',
+    tradeoffs: [
+      'The data modules must stay plain TypeScript with no React, so that the Node codegen and the Worker can import them.',
+      'The MCP server is a separate deploy, so it serves the data from its last deploy until npm run deploy runs in mcp/.',
+    ],
+    alternatives: [
+      'Hand-written agent files and a separate MCP dataset. Rejected: every content change would need the same edit in four places, with nothing to catch a missed one.',
+    ],
+    evidence: ['src/data/projects.ts', 'scripts/generate-agent-files.ts', 'vite.config.ts', 'mcp/src/lib/projectsView.ts'],
+    source: 'public-repo',
+  },
+  {
+    id: 'site-prerender-for-agents',
+    title: 'Ship the rendered page, not the instructions for rendering it',
+    summary:
+      'The build renders the React app into index.html, because most of the agents this site is written for do not run JavaScript.',
+    topics: ['prerender', 'ssr', 'crawlers', 'javascript', 'hydration', 'createroot', 'link unfurl', 'seo'],
+    repo: 'yananer.dev',
+    decision:
+      'After the client and SSR builds, a script renders the app to a string and writes it into the empty mount point of the built index.html; the build fails if that mount point is missing. In the browser the app mounts with createRoot, not hydrateRoot, so the prerendered markup is replaced rather than adopted.',
+    rationale:
+      'The served HTML used to carry a full JSON-LD description of a person next to an empty div. Google runs JavaScript and saw the real page. The crawlers that read SKILL.md and llms.txt do not, and neither do most link unfurlers, so for them the person had no page. Replacing the markup on mount, rather than hydrating it, makes a hydration mismatch impossible.',
+    tradeoffs: [
+      'One render the visitor never sees, since the prerendered markup is thrown away on mount.',
+      'The CSP hashes are computed before the prerender rewrites index.html, so the build has to check that no inline script appears after it.',
+    ],
+    evidence: ['scripts/prerender.ts', 'src/entry-server.tsx', 'scripts/audit-analytics.ts'],
+    source: 'public-repo',
+  },
+  {
+    id: 'site-mcp-on-workers',
+    title: 'The MCP server: one set of tools, served from a Worker',
+    summary:
+      "A visitor's own Claude or ChatGPT can connect to a read-only MCP server on Cloudflare Workers. The eight tools are plain functions, shared with a local Node server.",
+    topics: ['mcp server', 'cloudflare workers', 'durable objects', 'mcpagent', 'streamable http', 'rate limit', 'noindex', 'robots.txt'],
+    repo: 'yananer.dev',
+    decision:
+      'Each tool is registered by a function that both hosts call: a Node/Express server for local development, and a Cloudflare Worker in production, where the McpAgent class serves Streamable HTTP from a SQLite-backed Durable Object. The Worker rate-limits /mcp per client IP and marks every response noindex.',
+    rationale:
+      'Keeping the tools independent of the transport means the host can change without touching what the tools say: the same tools ran on the Express server before the Worker, and still do locally. SQLite-backed Durable Objects and the rate-limiting binding are both on the Workers free plan, so a public endpoint costs nothing to keep up. The host only returns JSON-RPC, so it is kept out of search results with an X-Robots-Tag header. A robots.txt Disallow would stop crawlers from fetching it, but not from listing a URL they found elsewhere.',
+    tradeoffs: [
+      'The per-IP limit counts per Cloudflare location, so it is a backstop against abuse rather than an exact budget.',
+      'The answers come from the person they describe. The server says so, and points to the code to check.',
+    ],
+    evidence: ['mcp/src/worker.ts', 'mcp/src/server.ts', 'mcp/src/tools/', 'mcp/wrangler.toml'],
+    source: 'public-repo',
+  },
+  {
+    id: 'site-first-party-analytics',
+    title: 'First-party analytics, for a number the bought product could not give',
+    summary:
+      'Cloudflare Web Analytics counts page loads, and opening the Work tab is not one. A small tracker, a same-origin collector and D1 answer whether anyone gets there, and whether anyone comes back.',
+    topics: ['analytics', 'first party', 'cloudflare web analytics', 'hashchange', 'returning visitors', 'privacy', 'd1', 'sendbeacon', 'csp'],
+    repo: 'yananer.dev',
+    decision:
+      'A tracker in the bundle sends events to /api/collect, a Pages Function on the same origin, which writes them to D1. A separate stats Worker reads the same database. There are no cookies and no third-party script, and nothing derived from an IP is stored.',
+    rationale:
+      'Routing is hash-based, so moving from #about to #work is a hashchange, not a document load, and the page-load counter could never say whether anyone reaches the Work tab. A per-browser id that expires after thirteen months, without renewal, makes returning visits countable in the shape the CNIL audience-measurement exemption describes. The collector is same-origin because a beacon blocked by the CSP fails without an error, which looks exactly like a site nobody visits.',
+    tradeoffs: [
+      'More code to own than a script tag, and a privacy notice that has to stay true to it.',
+      "Whether the site needs a consent banner is an open question: the CNIL exemption is French, and the ICO and Turkey's KVKK expect consent for analytics.",
+      'Pages Functions cannot carry the rate-limiting binding, so the collector relies on a body cap, full revalidation and a WAF rule.',
+    ],
+    evidence: ['src/lib/analytics/', 'functions/api/collect.ts', 'src/data/privacy.ts', 'scripts/audit-analytics.ts'],
+    source: 'public-repo',
+  },
+  {
+    id: 'site-stats-two-keys',
+    title: 'Two doors, two keys for the private numbers',
+    summary:
+      'The dashboard takes a password a person can remember; the MCP endpoint Claude reads through takes a long random token. A leak of either opens only its own door.',
+    topics: ['authentication', 'password', 'bearer token', 'rate limit', 'constant time', 'dashboard', 'cloudflare access', 'stats'],
+    repo: 'yananer.dev',
+    decision:
+      'The stats Worker serves the dashboard behind a password, or Cloudflare Access, and its /mcp endpoint behind a separate bearer token. Both are compared in constant time, and every request that reaches either check counts against 30 a minute per address, the correct ones included.',
+    rationale:
+      'A password is typed into a browser login box, so it has to be memorable, which also makes it guessable. A token is pasted into a connector once, so it can be long and random. Kept apart, the guessable key opens only the page, and a token leaked from a config file opens only the API. Counting only failed attempts would happen after each guess had been tested, so it would not slow guessing at all.',
+    tradeoffs: [
+      "The owner's own requests count too, which is why the limit is 30 a minute: a dashboard load is one request and a Claude question a handful.",
+      'The limit counts per Cloudflare location, so it slows guessing rather than capping it exactly.',
+    ],
+    evidence: ['analytics/src/worker.ts', 'analytics/wrangler.toml'],
+    source: 'public-repo',
+  },
+]
 
 export const hisarDecisions: Decision[] = [
   {

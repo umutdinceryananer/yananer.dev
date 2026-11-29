@@ -1,12 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { createPortal, flushSync } from 'react-dom'
 import { projects, type Project } from '../data/projects'
-import { hisarDecisions, type Decision } from '../data/decisions'
+import { hisarDecisions, siteDecisions, type Decision } from '../data/decisions'
 import { profile } from '../data/profile'
+import ArchitectureDiagram, { DecisionMarker, type Markers } from '../components/ArchitectureDiagram'
 import { useLatestRelease } from '../lib/useLatestRelease'
 import { useDialogTransition, dialogChrome, dialogCloseButton } from '../lib/useDialogTransition'
 import { useDialogFocus } from '../lib/useDialogFocus'
 import { useScrollLock } from '../lib/useScrollLock'
+import { usePrefersReducedMotion } from '../lib/usePrefersReducedMotion'
 import { action } from '../lib/analytics/emit'
 
 const Tag = ({ children }: { children: React.ReactNode }) => (
@@ -74,6 +76,16 @@ const DecisionsIcon = () => (
     <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
   </svg>
 )
+
+const ArchitectureIcon = () => (
+  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9 3.75H5.25A1.5 1.5 0 003.75 5.25v3A1.5 1.5 0 005.25 9.75H9A1.5 1.5 0 0010.5 8.25v-3A1.5 1.5 0 009 3.75zM18.75 14.25H15a1.5 1.5 0 00-1.5 1.5v3a1.5 1.5 0 001.5 1.5h3.75a1.5 1.5 0 001.5-1.5v-3a1.5 1.5 0 00-1.5-1.5zM7.125 9.75v3.375a1.5 1.5 0 001.5 1.5h4.875" />
+  </svg>
+)
+
+/** An evidence path as a link into the repo: tree/ for a directory, blob/ for a file. */
+const codeUrl = (repo: string, path: string) =>
+  path.endsWith('/') ? `${repo}/tree/main/${path.slice(0, -1)}` : `${repo}/blob/main/${path}`
 
 // Full-screen demo overlay. The iframe is only mounted while open, so the
 // embedded app is loaded lazily (on click), never on page load.
@@ -182,11 +194,15 @@ const ProjectCard = ({
   onPlay,
   onDecisions,
   hasDecisions,
+  onArchitecture,
+  hasArchitecture,
 }: {
   p: Project
   onPlay?: (p: Project) => void
   onDecisions?: (p: Project) => void
   hasDecisions?: boolean
+  onArchitecture?: (p: Project) => void
+  hasArchitecture?: boolean
 }) => (
   // No hover ring. A ring around the whole card is the standard "this is one
   // click target" signal, and it is not: only the buttons at the bottom do
@@ -227,7 +243,7 @@ const ProjectCard = ({
         </div>
       )}
 
-      {(p.repoUrl || p.liveDemoUrl || hasDecisions) && (
+      {(p.repoUrl || p.liveDemoUrl || hasDecisions || hasArchitecture) && (
         <div className="mt-auto flex flex-wrap gap-2 pt-2">
           {p.repoUrl && (
             <a
@@ -272,16 +288,31 @@ const ProjectCard = ({
               <DecisionsIcon /> Decisions
             </button>
           )}
+          {hasArchitecture && (
+            <button
+              data-ya="work.card.architecture"
+              data-ya-key={p.id}
+              onClick={() => onArchitecture?.(p)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-1 text-gray-300 hover:text-ink border border-accent-500/30 hover:border-accent-500/50 hover:bg-surface-3 transition-colors"
+            >
+              <ArchitectureIcon /> Architecture
+            </button>
+          )}
         </div>
       )}
     </div>
   </div>
 )
 
+// The small heading over each part of an expanded decision (Why, Tradeoffs, ...).
+const fieldLabel = 'text-gray-400 text-xs font-medium uppercase tracking-wide mb-1.5'
+
+// Bullets hang outside the text (pl-4, not list-inside), so a point that wraps
+// lines up under its own first word instead of under the bullet.
 const FieldList = ({ label, items }: { label: string; items: string[] }) => (
   <div>
-    <p className="text-gray-500 text-[11px] font-medium uppercase tracking-wide mb-1">{label}</p>
-    <ul className="list-disc list-inside space-y-0.5 text-gray-400 text-sm leading-relaxed marker:text-gray-600">
+    <p className={fieldLabel}>{label}</p>
+    <ul className="list-disc pl-4 space-y-1 text-gray-300 text-sm leading-relaxed marker:text-gray-500">
       {items.map((t, i) => <li key={i}>{t}</li>)}
     </ul>
   </div>
@@ -289,14 +320,44 @@ const FieldList = ({ label, items }: { label: string; items: string[] }) => (
 
 // One collapsible ADR row. Collapsed = title + maturity badge; expanded = the
 // reasoning. Visually distinct from project cards (a log, not a grid).
-const DecisionRow = ({ d }: { d: Decision }) => {
-  const [open, setOpen] = useState(false)
+//
+// `marker` is the number the row shares with a box in a diagram. `evidenceBase`
+// is a repo URL, and only ever passed for public code: it turns the evidence
+// paths into links. hisar's evidence is component names with nothing behind
+// them to open, so its rows get neither.
+//
+// Open/closed is the row's own business unless `open` and `onToggle` are
+// passed, which the Architecture panel does so its diagram can open a row.
+// `animate={false}` switches the open/close transition off, for the one moment
+// the panel needs a row's final height before it can scroll to it.
+const DecisionRow = ({
+  d,
+  marker,
+  evidenceBase,
+  open: openProp,
+  onToggle,
+  buttonRef,
+  animate = true,
+}: {
+  d: Decision
+  marker?: number
+  evidenceBase?: string
+  open?: boolean
+  onToggle?: () => void
+  buttonRef?: (el: HTMLButtonElement | null) => void
+  animate?: boolean
+}) => {
+  const [ownOpen, setOwnOpen] = useState(false)
+  const open = openProp ?? ownOpen
+  const toggle = onToggle ?? (() => setOwnOpen((o) => !o))
+  const links = evidenceBase && d.source === 'public-repo' ? d.evidence : []
   return (
     <div>
       <button
+        ref={buttonRef}
         data-ya="work.decision.row"
         data-ya-key={d.id}
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         aria-expanded={open}
         className="w-full flex items-center gap-2.5 py-3 text-left group"
       >
@@ -309,7 +370,8 @@ const DecisionRow = ({ d }: { d: Decision }) => {
         >
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
         </svg>
-        <span className="flex-1 min-w-0 text-sm text-gray-200 group-hover:text-ink transition-colors">
+        {marker !== undefined && <DecisionMarker n={marker} />}
+        <span className="flex-1 min-w-0 text-sm sm:text-[15px] text-gray-200 group-hover:text-ink transition-colors">
           {d.title}
         </span>
         {d.maturity && (
@@ -319,24 +381,53 @@ const DecisionRow = ({ d }: { d: Decision }) => {
       {/* Smooth accordion: animate grid-template-rows 0fr -> 1fr (collapses to the
           content's natural height, no JS measuring), plus an opacity fade. */}
       <div
-        className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${
+        className={`grid ${animate ? 'transition-[grid-template-rows] duration-300 ease-out' : ''} motion-reduce:transition-none ${
           open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
         }`}
       >
-        <div className="overflow-hidden">
+        {/* Collapsed is only visually collapsed: the text is still in the DOM.
+            aria-hidden keeps a screen reader from reading it, and the links
+            below drop out of the tab order, so neither lands somewhere the
+            eye cannot follow. */}
+        <div className="overflow-hidden" aria-hidden={!open}>
           <div
-            className={`pl-6 pb-4 pr-1 flex flex-col gap-3 transition-opacity duration-300 motion-reduce:transition-none ${
+            // Capped at about 75 characters a line: past that the eye loses its
+            // place on the way back to the start of the next one. In rem, not
+            // ch: this font's zero is wide, and 75ch let lines run past 100.
+            className={`${marker !== undefined ? 'pl-[3.375rem]' : 'pl-6'} max-w-[36rem] pb-5 pr-1 flex flex-col gap-4 transition-opacity duration-300 motion-reduce:transition-none ${
               open ? 'opacity-100' : 'opacity-0'
             }`}
           >
-            <p className="text-gray-300 text-sm leading-relaxed">{d.summary}</p>
+            <p className="text-gray-200 text-[15px] leading-relaxed">{d.summary}</p>
             <div>
-              <p className="text-gray-500 text-[11px] font-medium uppercase tracking-wide mb-1">Why</p>
-              <p className="text-gray-400 text-sm leading-relaxed">{d.rationale}</p>
+              <p className={fieldLabel}>Why</p>
+              <p className="text-gray-300 text-sm leading-relaxed">{d.rationale}</p>
             </div>
             <FieldList label="Tradeoffs" items={d.tradeoffs} />
             {d.alternatives && d.alternatives.length > 0 && (
               <FieldList label="Alternatives considered" items={d.alternatives} />
+            )}
+            {evidenceBase && links.length > 0 && (
+              <div>
+                <p className={fieldLabel}>Check it in the code</p>
+                <ul className="flex flex-wrap gap-x-3 gap-y-1">
+                  {links.map((path) => (
+                    <li key={path}>
+                      <a
+                        data-ya="work.decision.evidence"
+                        data-ya-key={path}
+                        href={codeUrl(evidenceBase, path)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        tabIndex={open ? undefined : -1}
+                        className="font-mono text-[13px] text-gray-300 hover:text-ink underline decoration-gray-600 hover:decoration-gray-400 underline-offset-4 transition-colors"
+                      >
+                        {path}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
           </div>
         </div>
@@ -436,11 +527,179 @@ const DecisionsModal = ({
   )
 }
 
+// The Architecture panel: how a public project is put together (the diagram),
+// then why (its decisions, numbered to match the diagram, each linking the
+// files that back it). The counterpart to DecisionsModal for work whose code
+// can be read, which is why it carries no Private / Unverifiable badges.
+const ArchitectureModal = ({
+  data,
+  onClose,
+}: {
+  data: { project: Project; decisions: Decision[] } | null
+  onClose: () => void
+}) => {
+  const { render, shown } = useDialogTransition(!!data)
+  const chrome = dialogChrome(shown)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const titleId = useId()
+  const reduced = usePrefersReducedMotion()
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const rowButtons = useRef(new Map<string, HTMLButtonElement>())
+
+  useDialogFocus(render, panelRef)
+  useScrollLock(render)
+  // Same trick as DemoModal: keep the last payload so the overlay still has
+  // something to draw while it fades away.
+  const [current, setCurrent] = useState(data)
+  // Which decision rows are open. Held here rather than in each row so that a
+  // marker in the diagram can open one.
+  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(() => new Set())
+  // True for the single render in which a jump opens and closes rows without
+  // their transition. See jumpTo.
+  const [instant, setInstant] = useState(false)
+
+  useEffect(() => {
+    if (!data) return
+    setCurrent(data)
+    // Every opening starts with the rows closed, as it did when each row kept
+    // its own state and was unmounted along with the panel.
+    setOpenIds(new Set())
+  }, [data])
+
+  useEffect(() => {
+    if (!data) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [data, onClose])
+
+  const toggleRow = (id: string) =>
+    setOpenIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+
+  /**
+   * A marker in the diagram: show that decision, and only that one, at the top
+   * of the panel. Rows opened by hand are different -- any number can be open
+   * at once (toggleRow).
+   *
+   * The rows change size with their transition switched off, so the layout is
+   * already final when the scroll target is measured, and one smooth scroll
+   * gets there. The first version scrolled while the row was still opening:
+   * the target lay past the end of what could be scrolled yet, so the panel
+   * ran to the bottom, stood still until the row finished growing, then set
+   * off again -- a visible stall partway down, measured at about 130ms.
+   *
+   * It scrolls the panel's own scroller, by arithmetic, rather than calling
+   * scrollIntoView, which is free to scroll the page behind the dialog as well.
+   */
+  const jumpTo = (id: string) => {
+    // flushSync, so the DOM has the new open/closed rows before measuring.
+    flushSync(() => {
+      setInstant(true)
+      setOpenIds(new Set([id]))
+    })
+    const row = rowButtons.current.get(id)
+    const scroller = scrollerRef.current
+    if (row && scroller) {
+      // Focus moves with the view, so a keyboard user carries on from the row
+      // they asked for instead of from a marker now scrolled out of sight.
+      row.focus({ preventScroll: true })
+      const top = row.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 8
+      scroller.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' })
+    }
+    // Rows opened by hand animate again from the next frame. Nothing animates
+    // because of this render: no row changes size in it.
+    requestAnimationFrame(() => setInstant(false))
+  }
+
+  if (!render || !current) return null
+  const markers: Markers = Object.fromEntries(
+    current.decisions.map((d, i) => [d.id, { n: i + 1, title: d.title }]),
+  )
+  // Portalled to <body> so the overlay can never be trapped by an ancestor
+  // that creates a containing block for fixed positioning (a transform,
+  // filter or contain), which would shrink it to that ancestor's box.
+  return createPortal(
+    <div
+      className={`${chrome.root} p-3 sm:p-6`}
+      onClick={onClose}
+    >
+      <div aria-hidden className={`${chrome.backdrop} bg-scrim`} />
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={`${chrome.panel} w-full max-w-4xl max-h-[85vh] bg-surface-1 rounded-xl border border-gray-800 overflow-hidden flex flex-col`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-gray-800 shrink-0">
+          <span id={titleId} className="text-ink text-sm font-medium truncate">
+            {current.project.name}: Architecture
+          </span>
+          <button
+            onClick={onClose}
+            data-ya="work.architecture.close"
+            aria-label="Close architecture"
+            className={dialogCloseButton}
+          >
+            ✕
+          </button>
+        </div>
+        <div ref={scrollerRef} className="overflow-y-auto px-4 sm:px-5 py-4">
+          <p className="text-gray-400 text-sm leading-relaxed mb-6 max-w-[36rem]">
+            How this site is put together: everything a person, a search engine or an AI agent reads
+            here comes from one set of data files. Click a number in the diagram to open the decision
+            behind that part. The code is public, so each decision links to the files that back it, and
+            the same decisions drive the{' '}
+            <span className="text-accent-300">explain_decision</span> tool in my MCP server.
+          </p>
+          <ArchitectureDiagram markers={markers} onJump={jumpTo} />
+          <p className="text-gray-400 text-xs font-medium uppercase tracking-wide mt-10 pb-1">
+            Why it is built this way
+          </p>
+          <div className="divide-y divide-gray-800/60">
+            {current.decisions.map((d, i) => (
+              <DecisionRow
+                key={d.id}
+                d={d}
+                marker={i + 1}
+                evidenceBase={current.project.repoUrl}
+                open={openIds.has(d.id)}
+                onToggle={() => toggleRow(d.id)}
+                animate={!instant}
+                buttonRef={(el) => {
+                  if (el) rowButtons.current.set(d.id, el)
+                  else rowButtons.current.delete(d.id)
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
+}
+
+// Projects with an Architecture panel, by permanent id. A diagram is drawn by
+// hand for one system, so this is a short explicit list rather than a flag in
+// the data that would promise a panel no one has drawn.
+const architectureFor = new Map<string, Decision[]>([['yananer-dev', siteDecisions]])
+
 const Projects = () => {
   const repos = projects.filter((p) => p.kind === 'repo')
   const decisionsFor = (name: string) => hisarDecisions.filter((d) => d.repo === name.toLowerCase())
   const [demo, setDemo] = useState<{ url: string; title: string; id: string } | null>(null)
   const [decisionsModal, setDecisionsModal] = useState<{ title: string; items: Decision[] } | null>(null)
+  const [architectureModal, setArchitectureModal] = useState<{ project: Project; decisions: Decision[] } | null>(null)
 
   return (
     <div className="pt-2">
@@ -526,12 +785,18 @@ const Projects = () => {
             }
             hasDecisions={decisionsFor(p.name).length > 0}
             onDecisions={(proj) => setDecisionsModal({ title: proj.name, items: decisionsFor(proj.name) })}
+            hasArchitecture={architectureFor.has(p.id)}
+            onArchitecture={(proj) => {
+              const decisions = architectureFor.get(proj.id)
+              if (decisions) setArchitectureModal({ project: proj, decisions })
+            }}
           />
         ))}
       </div>
 
       <DemoModal demo={demo} onClose={() => setDemo(null)} />
       <DecisionsModal data={decisionsModal} onClose={() => setDecisionsModal(null)} />
+      <ArchitectureModal data={architectureModal} onClose={() => setArchitectureModal(null)} />
     </div>
   )
 }

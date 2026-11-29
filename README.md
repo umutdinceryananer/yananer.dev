@@ -99,7 +99,7 @@ yananer.dev/
 │   ├── data/
 │   │   ├── profile.ts              # Bio, work, education, skills, socials
 │   │   ├── projects.ts             # Public repos, OSS work, private projects
-│   │   ├── decisions.ts            # Architecture decisions behind the private work
+│   │   ├── decisions.ts            # Architecture decisions: this site's and the private work's
 │   │   └── privacy.ts              # The privacy notice, rendered in two places
 │   ├── lib/
 │   │   ├── analytics/              # Wire contract, session identity, tracker
@@ -110,12 +110,13 @@ yananer.dev/
 │   │   └── usePrefersReducedMotion.ts
 │   ├── pages/
 │   │   ├── Home.tsx                # About Me — responsive bento grid
-│   │   └── Projects.tsx            # Work — projects, demo overlay, decisions overlay
+│   │   └── Projects.tsx            # Work — projects, demo, decisions and architecture overlays
 │   ├── components/
 │   │   ├── TopNav.tsx              # Two tabs with a sliding highlight
 │   │   ├── EmailPopup.tsx          # Contact form modal (EmailJS)
 │   │   ├── McpModal.tsx            # How to connect an AI to this site
 │   │   ├── PrivacyModal.tsx        # What the site measures, from the footer
+│   │   ├── ArchitectureDiagram.tsx # How this site fits together, for its project card
 │   │   ├── Analytics.tsx           # Boots the tracker; renders nothing
 │   │   ├── Footer.tsx
 │   │   └── grids/
