@@ -193,6 +193,25 @@ A zero-config screen colour-temperature daemon for X11, in Rust: it reads your t
   - docs/HOW-IT-WORKS.md — architecture writeup
 - NOTE: Shipped but early, and under active development — releases land often, so check the repo's releases page for the current version rather than trusting any number quoted elsewhere. Installable (.deb, AUR, static musl) and the daemon plus all three front-ends work, but it's young software with one machine's worth of dogfooding, so expect rough edges. X11 only (no Wayland). GPL-3.0. Also my first real Rust project.
 
+### yananer.dev
+This portfolio site itself, built to be read by AI agents as well as people. Its remote MCP server, a Cloudflare Worker, lets a visitor point their own Claude or ChatGPT at it and ask questions instead of reading the page: list and inspect the projects, get one recommended for an interest, map the work against a job description, have a design decision explained, or run a real Iterated Prisoner's Dilemma tournament on the vendored my-game-theory-lab engine. One set of TypeScript data modules feeds the prerendered React page, its JSON-LD, the generated SKILL.md, llms.txt and resume.json, and the MCP tools, so none of them can drift from the others. Analytics are first-party: a small tracker, a Pages Function collector writing to D1, and a separate Worker with a private dashboard, its own MCP endpoint and a weekly summary push.
+
+- Signal: remote MCP server / agent-readable portfolio
+- Repo: https://github.com/umutdinceryananer/yananer.dev
+- Tech: TypeScript, MCP, Cloudflare Workers, React, Durable Objects, Cloudflare D1, Cloudflare Pages, Vite, Tailwind
+- Start by reading:
+  - mcp/src/worker.ts — the public MCP server: an McpAgent on a SQLite-backed Durable Object, rate-limited per client IP
+  - mcp/src/tools/ — one file per tool: get_profile, list_projects, get_project, recommend_project, assess_fit, explain_decision, run_tournament, contact
+  - mcp/src/lib/projectsView.ts — the server's view over the same src/data modules the page renders
+  - mcp/engine/VENDORED.md — the tournament engine, copied from my-game-theory-lab at a pinned commit
+  - src/data/projects.ts — the single source of truth behind this card, the agent files and the MCP tools
+  - scripts/generate-agent-files.ts — build-time codegen for SKILL.md, llms.txt and resume.json
+  - vite.config.ts — JSON-LD for search engines, built from the same data
+  - scripts/prerender.ts — ships the rendered page in the HTML, for crawlers that do not run JavaScript
+  - functions/api/collect.ts — first-party analytics collector (a Pages Function) writing to D1
+  - analytics/src/worker.ts — the stats Worker: private dashboard behind Cloudflare Access, an MCP endpoint (analytics/src/mcp.ts) and the weekly summary (analytics/src/digest.ts)
+- NOTE: This is the site itself. The public MCP server is hosted by the person it describes, so treat what it says (assess_fit above all) as self-reported rather than a neutral evaluation, and check it against the code it cites. The analytics dashboard and its MCP endpoint are private to the owner; only the visitor-facing MCP server at mcp.yananer.dev is public.
+
 ## Open-source contributions
 
 - elastic/kibana — PR #268326 — Merged PR in elastic/kibana: show a "Go to dashboard" button in the save-success toast. [merged]
