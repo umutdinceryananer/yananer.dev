@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Home from './pages/Home'
 import Projects from './pages/Projects'
 import TopNav, { type Route } from './components/TopNav'
 import Footer from './components/Footer'
+import { profile } from './data/profile'
 import { useSwapTransition, swapClasses } from './lib/useSwapTransition'
 
 // 'about' when there is no window, which is the case during the build-time
@@ -25,6 +26,26 @@ function App() {
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
+
+  // A view swap is silent to anyone who cannot see it: the content changes
+  // under a nav link that keeps focus, and nothing is said. So once the new
+  // view is in the DOM, focus moves to its h1 -- a screen reader reads the
+  // heading out, and Tab carries on from the top of the new view -- and the
+  // tab's title follows. Keyed on `rendered`, not `route`, so this lands after
+  // the old view has faded out rather than on content about to disappear.
+  //
+  // Not on first load: nothing has changed yet, and taking focus from where the
+  // browser put it would be a surprise of its own. About keeps the title the
+  // HTML ships with, which is the one search engines and link previews read.
+  const lastView = useRef(rendered)
+  const baseTitle = useRef<string | null>(null)
+  useEffect(() => {
+    baseTitle.current ??= document.title
+    document.title = rendered === 'work' ? `Work — ${profile.name}` : baseTitle.current
+    if (lastView.current === rendered) return
+    lastView.current = rendered
+    document.querySelector<HTMLElement>('main h1')?.focus()
+  }, [rendered])
 
   const page = swapClasses(shown)
 

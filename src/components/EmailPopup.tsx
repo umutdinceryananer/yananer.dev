@@ -107,7 +107,13 @@ const EmailPopup = ({ isOpen, onClose }: EmailPopupProps) => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    
+    // The button is only aria-disabled while a send is out (see below), so it
+    // keeps focus and still answers clicks and Enter. This is what stops a
+    // second send -- and, after a success, a submit of the form that has just
+    // been emptied, which would flash three "required" errors in the second
+    // before the dialog closes.
+    if (isSending || sendStatus === 'success') return;
+
     if (validateForm()) {
       setIsSending(true);
       setSendStatus('idle');
@@ -143,10 +149,14 @@ const EmailPopup = ({ isOpen, onClose }: EmailPopupProps) => {
           // Close popup after 2 seconds
           // Held in a ref so closing by hand before it fires cannot slam a
           // freshly reopened dialog shut two seconds later.
+          //
+          // The status is left at success: the reset on reopen (above) clears
+          // it. Clearing it here flipped the focused button back to "Send
+          // Email" while the dialog faded out, which a screen reader could
+          // read as the send having been undone.
           autoCloseTimer.current = setTimeout(() => {
             autoCloseTimer.current = null;
             onClose();
-            setSendStatus('idle');
           }, 2000);
         }
       } catch (error) {
@@ -282,10 +292,17 @@ const EmailPopup = ({ isOpen, onClose }: EmailPopupProps) => {
               >
                 Cancel
               </button>
+              {/* aria-disabled, not disabled. A button that turns disabled
+                  under focus loses it: the browser sends focus to <body>, and
+                  for the whole send a screen reader was left outside the
+                  dialog's controls. This one keeps focus, says it is
+                  unavailable, and handleSubmit ignores it until the send is
+                  back. */}
               <button
                 type="submit"
                 data-ya="mail.submit"
-                className={`px-7 py-2.5 font-medium bg-accent-500 hover:bg-accent-600 text-accent-fg rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50 ${
+                aria-disabled={isSending}
+                className={`px-7 py-2.5 font-medium bg-accent-500 hover:bg-accent-600 text-accent-fg rounded-lg transition-colors flex items-center gap-2 aria-disabled:opacity-50 ${
                   // accent-fg, not ink: ink is the page's brightest text, which
                   // means it flips with the theme and lands near-black on a red
                   // fill in light mode (3.89:1). accent-fg is white in both,
@@ -293,7 +310,6 @@ const EmailPopup = ({ isOpen, onClose }: EmailPopupProps) => {
                   sendStatus === 'success' ? 'bg-green-500 hover:bg-green-600 text-accent-fg' :
                   sendStatus === 'error' ? 'bg-red-500 hover:bg-red-600 text-accent-fg' : ''
                 }`}
-                disabled={isSending}
               >
                 {isSending ? (
                   <>
@@ -318,6 +334,22 @@ const EmailPopup = ({ isOpen, onClose }: EmailPopupProps) => {
               </button>
             </div>
           </form>
+          {/* The button's colour and wording, said in words a screen reader will
+              speak. A change to the name of the button under focus is not
+              reliably announced, and a successful send shuts the dialog two
+              seconds later -- so without these, a send that worked and one that
+              failed both sounded like nothing at all. Both stay mounted and
+              empty until needed: a live region that arrives with its text
+              already in it is often not read. Outside the form, whose space-y
+              would otherwise put a margin under the buttons. */}
+          <p role="status" className="sr-only">
+            {isSending ? 'Sending your email' : sendStatus === 'success' ? 'Your email was sent.' : ''}
+          </p>
+          <p role="alert" className="sr-only">
+            {sendStatus === 'error'
+              ? "Your email couldn't be sent. Try again, or copy the address from the To field."
+              : ''}
+          </p>
         </div>
       </div>
     </div>,

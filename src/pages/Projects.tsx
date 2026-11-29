@@ -243,6 +243,11 @@ const ProjectCard = ({
         </div>
       )}
 
+      {/* Every control here is named for its card as well. Tabbing from one to
+          the next, a screen reader reads the control and not the heading above
+          it, so ten links that were all "Repo" were ten identical stops, with
+          no word that they open a new tab. The visible word leads each name, so
+          voice control still finds it by what is on screen. */}
       {(p.repoUrl || p.liveDemoUrl || hasDecisions || hasArchitecture) && (
         <div className="mt-auto flex flex-wrap gap-2 pt-2">
           {p.repoUrl && (
@@ -252,6 +257,7 @@ const ProjectCard = ({
               href={p.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={`Repo for ${p.name} (opens in a new tab)`}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-1 text-gray-300 hover:text-ink border border-accent-500/30 hover:border-accent-500/50 hover:bg-surface-3 transition-colors"
             >
               <GitHubIcon /> Repo
@@ -262,6 +268,7 @@ const ProjectCard = ({
               data-ya="work.card.demo"
               data-ya-key={p.id}
               onClick={() => onPlay?.(p)}
+              aria-label={`Enter Lab for ${p.name}`}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-1 text-gray-300 hover:text-ink border border-accent-500/30 hover:border-accent-500/50 hover:bg-surface-3 transition-colors"
             >
               <PlayIcon /> Enter Lab
@@ -273,6 +280,7 @@ const ProjectCard = ({
               href={p.liveDemoUrl}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={`${p.liveDemoLabel ?? 'Live'} for ${p.name} (opens in a new tab)`}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-accent-500/10 text-accent-300 hover:text-accent-200 border border-accent-500/30 hover:border-accent-500/50 hover:bg-accent-500/20 transition-colors"
             >
               <ExternalIcon /> {p.liveDemoLabel ?? 'Live'}
@@ -283,6 +291,7 @@ const ProjectCard = ({
               data-ya="work.card.decisions"
               data-ya-key={p.id}
               onClick={() => onDecisions?.(p)}
+              aria-label={`Decisions for ${p.name}`}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-1 text-gray-300 hover:text-ink border border-accent-500/30 hover:border-accent-500/50 hover:bg-surface-3 transition-colors"
             >
               <DecisionsIcon /> Decisions
@@ -293,6 +302,7 @@ const ProjectCard = ({
               data-ya="work.card.architecture"
               data-ya-key={p.id}
               onClick={() => onArchitecture?.(p)}
+              aria-label={`Architecture for ${p.name}`}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-1 text-gray-300 hover:text-ink border border-accent-500/30 hover:border-accent-500/50 hover:bg-surface-3 transition-colors"
             >
               <ArchitectureIcon /> Architecture
@@ -419,6 +429,7 @@ const DecisionRow = ({
                         href={codeUrl(evidenceBase, path)}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`${path} (opens in a new tab)`}
                         tabIndex={open ? undefined : -1}
                         className="font-mono text-[13px] text-gray-300 hover:text-ink underline decoration-gray-600 hover:decoration-gray-400 underline-offset-4 transition-colors"
                       >
@@ -707,7 +718,9 @@ const Projects = () => {
           it is a link, not a heading. So the h1 is spoken only: Now and
           Projects below are its sections, and without it they would sit under
           nothing. */}
-      <h1 className="sr-only">Work — {profile.name}</h1>
+      {/* tabIndex -1: App moves focus here when the visitor switches to this
+          view, so a screen reader announces where they have landed. */}
+      <h1 tabIndex={-1} className="sr-only">Work — {profile.name}</h1>
       {profile.now.length > 0 && (
         <div className="mb-8">
           <div className="mb-6">

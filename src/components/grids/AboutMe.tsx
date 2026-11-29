@@ -114,8 +114,12 @@ const AboutMe = () => {
           </div>
           {/* The page had no h1 at all, so every heading hung off nothing. On
               this view the subject of the page is already on screen and already
-              the largest thing on the card -- it just needed the right tag. */}
-          <h1 className="text-2xl font-semibold text-ink">{profile.name}</h1>
+              the largest thing on the card -- it just needed the right tag.
+
+              tabIndex -1 because App moves focus here when the visitor switches
+              to this view. No ring: it is a heading, not a control, and a ring
+              would invite a click that does nothing. */}
+          <h1 tabIndex={-1} className="text-2xl font-semibold text-ink focus:outline-none">{profile.name}</h1>
           <p className="text-accent-400 text-lg">{profile.role}</p>
         </div>
       </div>

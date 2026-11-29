@@ -119,10 +119,13 @@ const TechStack = () => {
               // reader it was not there. As a button it carries its own name,
               // answers a tap, and takes focus -- with a 32px hit area pulled
               // back in by a negative margin so the row does not shift.
+              // The skill is in the name because five of these sit in one list,
+              // and tabbing through them a screen reader said the same four
+              // words five times.
               <button
                 type="button"
                 data-ya="about.tech.tooltip"
-                aria-label="Used in this portfolio"
+                aria-label={`${tech.name}: used in this portfolio`}
                 aria-expanded={tipOpen}
                 onClick={toggleTip}
                 className="-m-2.5 grid h-8 w-8 place-items-center rounded-full"
@@ -131,7 +134,15 @@ const TechStack = () => {
               </button>
             )}
             {tech.hasHeart && (
-              <svg className="w-3 h-3 shrink-0 text-red-500" viewBox="0 0 24 24" fill="currentColor">
+              // Named like its twin in Not Yet, which already says "Broken
+              // heart". Without a name it told a screen reader nothing.
+              <svg
+                className="w-3 h-3 shrink-0 text-red-500"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                role="img"
+                aria-label="Heart"
+              >
                 <path d={HEART} />
               </svg>
             )}
@@ -251,7 +262,15 @@ const TechStack = () => {
     <div className="h-full flex flex-col">
       <div className="mb-6">
         <div className="flex justify-center mb-3">
-          <div className="relative inline-grid grid-cols-2 bg-surface-2 border border-gray-800 rounded-full p-0.5">
+          {/* The sliding pill shows which list is up only to those who can see
+              it. aria-pressed says the same out loud: "Skills, pressed". Toggle
+              buttons rather than tabs, so Tab still reaches both and every
+              switch is a click the tracker counts. */}
+          <div
+            role="group"
+            aria-label="Which list to show"
+            className="relative inline-grid grid-cols-2 bg-surface-2 border border-gray-800 rounded-full p-0.5"
+          >
             {/* Same sliding highlight as the top nav: equal grid columns mean a
                 whole-width translate always lands on the other segment. */}
             <span
@@ -262,8 +281,10 @@ const TechStack = () => {
             {VIEWS.map((v) => (
               <button
                 key={v.id}
+                type="button"
                 data-ya="about.tech.view"
                 data-ya-key={v.id}
+                aria-pressed={view === v.id}
                 onClick={() => setView(v.id)}
                 className={`relative z-10 inline-flex items-center justify-center px-4 py-2 rounded-full text-sm font-medium leading-none transition-colors duration-300 ${
                   view === v.id ? 'text-accent-fg' : 'text-gray-400 hover:text-ink'
