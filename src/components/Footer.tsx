@@ -34,6 +34,7 @@ const Footer = ({ className = '' }: { className?: string }) => {
               href={profile.sourceRepoUrl}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Source code on GitHub (opens in a new tab)"
               className="text-accent-400 hover:text-accent-300 transition-colors flex items-center gap-2"
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">

@@ -108,7 +108,7 @@ const McpModal = ({ open, onClose }: { open: boolean; onClose: () => void }) => 
                 {copied === 'skill' ? 'Copied!' : 'Copy'}
               </button>
             </div>
-            <a data-ya="mcp.link" data-ya-key="skill-md" href={SKILL_URL} target="_blank" rel="noopener noreferrer" className="inline-block mt-2 text-[11px] text-gray-500 hover:text-accent-300 transition-colors">
+            <a data-ya="mcp.link" data-ya-key="skill-md" href={SKILL_URL} target="_blank" rel="noopener noreferrer" aria-label="View raw SKILL.md (opens in a new tab)" className="inline-block mt-2 text-[11px] text-gray-500 hover:text-accent-300 transition-colors">
               view raw SKILL.md &rarr;
             </a>
           </section>
