@@ -13,7 +13,7 @@
  */
 
 import { projects } from '../../src/data/projects'
-import { hisarDecisions, type Decision } from '../../src/data/decisions'
+import { hisarDecisions, siteDecisions, type Decision } from '../../src/data/decisions'
 
 /** A key is `name` or `name:instance`. */
 function split(key: string): [string, string | undefined] {
@@ -31,7 +31,7 @@ const projectName = (id: string) =>
 /** Every decision list the site exports, flattened. Named individually rather
     than star-imported so adding a new list is a compile error here rather than a
     row that quietly stays unreadable. */
-const allDecisions: Decision[] = [...hisarDecisions]
+const allDecisions: Decision[] = [...siteDecisions, ...hisarDecisions]
 
 const decisionTitle = (id: string) =>
   allDecisions.find((d) => d.id === id)?.title ?? titleCase(id)
@@ -49,6 +49,7 @@ const PLAIN: Record<string, string> = {
   'work.demo.close': 'Demo — close',
   'work.decision.row': 'Decisions — expand a row',
   'work.decisions.close': 'Decisions — close',
+  'work.architecture.close': 'Architecture — close',
   'mcp.close': 'AI dialog — close',
   'mail.close': 'Contact form — close',
   'mail.copy': 'Contact form — copy the address',
@@ -64,6 +65,7 @@ const PER_PROJECT: Record<string, string> = {
   'work.card.demo': 'Enter Lab',
   'work.card.live': 'live',
   'work.card.decisions': 'decisions',
+  'work.card.architecture': 'architecture',
 }
 
 /** Names whose instance is a small fixed set. */
@@ -107,6 +109,8 @@ export function label(key: string): string {
 
     if (name === 'work.now') return `"Now" card — ${instance}`
     if (name === 'work.decision.row') return `Decision — ${decisionTitle(instance)}`
+    if (name === 'work.decision.evidence') return `Decision evidence — ${instance}`
+    if (name === 'work.architecture.marker') return `Architecture — diagram marker for ${decisionTitle(instance)}`
     if (name === 'demo.watch') return `${projectName(instance)} — demo watched`
   }
 

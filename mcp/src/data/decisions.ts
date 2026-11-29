@@ -4,14 +4,15 @@
 // Two provenance kinds:
 //   - 'public-repo'    : code-grounded analysis of a PUBLIC repo. The `evidence`
 //                        paths let an agent verify the WHAT against real files.
-//                        Defined locally below.
+//                        Defined locally below, except yananer.dev's own, which
+//                        the site renders too and so imports (siteDecisions).
 //   - 'sterilized-adr' : author's own (sterilized) ADR for a PRIVATE project
 //                        (hisar). Self-reported, NOT independently verifiable.
-//                        Imported from the repo's single source of truth
-//                        (../../../src/data/decisions) — the same data the site
-//                        renders — so the two never drift.
+//
+// Everything the site renders comes from the repo's single source of truth
+// (../../../src/data/decisions), so the panel and this tool never drift.
 
-import { hisarDecisions, type Decision } from '../../../src/data/decisions'
+import { hisarDecisions, siteDecisions, type Decision } from '../../../src/data/decisions'
 
 export type { Decision }
 
@@ -178,22 +179,9 @@ const publicRepoDecisions: Decision[] = [
     evidence: ['cli/Cargo.toml', 'cli/src/x11.rs'],
     source: 'public-repo',
   },
-  {
-    id: 'portfolio-single-source',
-    title: 'yananer.dev: one data source feeds the site, SKILL.md, and this MCP',
-    topics: ['single source of truth', 'codegen', 'skill.md', 'llms.txt', 'agent files', 'projects.ts'],
-    repo: 'portfolio',
-    decision:
-      'Project/profile/decision data lives once in src/data/*.ts; a build-time codegen emits SKILL.md / llms.txt / resume.json, and this MCP server imports the same modules at runtime.',
-    rationale:
-      'Avoids drift between the human site, the agent-readable files, and the MCP tools — edit the data once and every surface stays consistent.',
-    tradeoffs: ['The data modules must stay pure (no React) so Node/tsx and the MCP can import them.'],
-    evidence: ['src/data/projects.ts', 'src/data/profile.ts', 'src/data/decisions.ts', 'scripts/generate-agent-files.ts', 'mcp/src/lib/projectsView.ts'],
-    source: 'public-repo',
-  },
 ]
 
 // Public-repo (verifiable) decisions first, then the sterilized private hisar ADRs.
 // The hisar entries carry maturity + a "not independently verifiable" caveat in the
 // tool output, keeping them clearly separate from the verifiable public work.
-export const decisions: Decision[] = [...publicRepoDecisions, ...hisarDecisions]
+export const decisions: Decision[] = [...publicRepoDecisions, ...siteDecisions, ...hisarDecisions]
