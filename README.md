@@ -128,7 +128,7 @@ yananer.dev/
 │   │       ├── WorkExperience.tsx  # Timeline of roles with scroll-fade edges
 │   │       ├── TechStack.tsx       # Skills / Not Yet, cross-faded
 │   │       └── GitHubContributions.tsx
-│   └── assets/                     # Profile photo
+│   └── assets/                     # Profile photo, the footer's Sisyphus drawing
 ├── index.html                      # HTML shell; <head> meta is generated at build time
 └── vite.config.ts
 ```
