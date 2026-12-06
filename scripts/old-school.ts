@@ -131,6 +131,13 @@ const stars = [
   .map((s) => `radial-gradient(${s},transparent)`)
   .join(',')
 
+// The picture at the foot of the page, public/old-school/sisyphus.png. Pixel art
+// made with ChatGPT's image generator from a written prompt, then put back on its
+// real 353x238 pixel grid and limited to seven colours. Its sky is the page's own
+// #000a33 and its edges dissolve into it, so it shows no frame. Drawn at 1.5x with
+// image-rendering: pixelated so the pixels stay square instead of blurring.
+const sisyphus = { src: '/old-school/sisyphus.png', width: 530, height: 357 }
+
 const css = `
 :root{color-scheme:dark}
 body{margin:0;padding:0 0 2.5em;color:#eee;font:17px/1.55 "Times New Roman",Times,serif;background-color:#000a33;background-image:${stars};background-size:200px 200px}
@@ -147,6 +154,8 @@ dd{margin:0 0 0 1.5em}
 .muted{color:#9aa6c8}
 ul.skills{columns:2;column-gap:2em}
 .foot{text-align:center;font-size:.85em;color:#9aa6c8}
+.sisyphus{margin:2.5em 0 0;text-align:center}
+.sisyphus img{max-width:100%;height:auto;image-rendering:pixelated}
 @media (max-width:560px){ul.skills{columns:1}.intro td{display:block}}
 `
 
@@ -176,6 +185,7 @@ export function renderOldSchool(generatedNote: string): string {
 ${sections.map((s) => `<hr>\n<h2 id="${s.id}">${s.title}</h2>\n${s.html}`).join('\n')}
 <hr>
 <p class="foot">${esc(profile.name)}. ${link('/privacy/', 'Privacy')} · Source code available on ${link(profile.sourceRepoUrl, 'GitHub')} · <a href="/">Modern version</a></p>
+<p class="sisyphus"><img src="${sisyphus.src}" width="${sisyphus.width}" height="${sisyphus.height}" alt="" loading="lazy" decoding="async"></p>
 </div>
 </body>
 </html>

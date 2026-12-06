@@ -82,7 +82,9 @@ yananer.dev/
 │   ├── llms.txt                    # GENERATED
 │   ├── resume.json                 # GENERATED
 │   ├── privacy/index.html          # GENERATED — what the site measures
-│   └── old-school/index.html       # GENERATED, the whole site as one plain page (nav link)
+│   └── old-school/                 # The whole site as one plain page (nav link)
+│       ├── index.html              # GENERATED
+│       └── sisyphus.png            # Pixel art at the foot of that page
 ├── scripts/
 │   ├── generate-agent-files.ts     # Codegen for the generated files above
 │   ├── prerender.ts                # Puts the rendered app inside <div id="root">
