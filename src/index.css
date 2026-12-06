@@ -252,6 +252,42 @@ a, button, [role="button"], input[type="submit"] {
   .gh-flap rect { animation: none; }
 }
 
+/* Sisyphus, in the middle of the footer line. Pixel art made with ChatGPT's
+   image generator from a written prompt, then put back on its real 56x36 pixel
+   grid with one bit per pixel. src/assets/sisyphus.svg holds eight frames of it
+   side by side; the walking legs and the turning boulder were drawn from that
+   picture in code, and the first frame keeps its pose as it was made.
+   The element shows one frame at a time through a mask over the footer text's
+   grey, so the drawing changes with the theme the way the text does, at one CSS
+   pixel per drawn pixel so its edges stay sharp. At rest it shows the first
+   frame. While the pointer is on it, Footer adds .is-pushing and it steps
+   through all eight: he walks in place and the boulder turns where it is. When
+   the pointer leaves, Footer lets the loop run to its end before taking the
+   class off, so he stops on the first frame. steps() snaps from frame to frame,
+   so pixels never blend. */
+@keyframes sisyphus-push {
+  to {
+    -webkit-mask-position: -448px 0;
+    mask-position: -448px 0;
+  }
+}
+
+.sisyphus {
+  width: 56px;
+  height: 36px;
+  background-color: var(--color-gray-400);
+  -webkit-mask: url('./assets/sisyphus.svg') 0 0 / 448px 36px no-repeat;
+  mask: url('./assets/sisyphus.svg') 0 0 / 448px 36px no-repeat;
+}
+
+.sisyphus.is-pushing {
+  animation: sisyphus-push 1.2s steps(8) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sisyphus.is-pushing { animation: none; }
+}
+
 /* The calendar library sets overflow-x:auto inline on its scroll container.
    GitHubContributions sizes the grid to fit the card, so there is never
    anything to scroll; this keeps a bar from showing even for a frame, such as

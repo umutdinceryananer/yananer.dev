@@ -1,14 +1,5 @@
-import { Suspense, lazy, useState } from 'react'
+import { Suspense, lazy, useRef, useState } from 'react'
 import { profile } from '../data/profile'
-import sisyphus from '../assets/sisyphus.svg'
-
-// Sisyphus, in the middle of the footer line. Pixel art made with ChatGPT's image
-// generator from a written prompt, then put back on its real 56x36 pixel grid with
-// one bit per pixel. It is a mask over the footer text's own grey, so it changes
-// with the theme the way the text does, and it is drawn at one CSS pixel per drawn
-// pixel so its edges stay sharp.
-const SISYPHUS = { width: 56, height: 36 }
-const sisyphusMask = `url("${sisyphus}")`
 
 // Lazy, because the notice and its text are ~5KB that every visitor would
 // otherwise download so that roughly none of them can read it. It is one click
@@ -17,6 +8,12 @@ const PrivacyModal = lazy(() => import('./PrivacyModal'))
 
 const Footer = ({ className = '' }: { className?: string }) => {
   const [privacyOpen, setPrivacyOpen] = useState(false)
+  // Sisyphus pushes while the pointer is on him. When it leaves, he finishes the
+  // turn he is in and stops where the loop starts, on his resting pose, instead
+  // of snapping back to it mid-step. CSS alone can only stop at once, so the
+  // stop waits here for the animation to report the end of a loop.
+  const [pushing, setPushing] = useState(false)
+  const stopAtLoopEnd = useRef(false)
 
   return (
     <footer className={`w-full bg-surface-0 py-6 ${className}`}>
@@ -36,20 +33,22 @@ const Footer = ({ className = '' }: { className?: string }) => {
               Privacy
             </button>
           </p>
-          {/* The two halves of the line share the rest of it equally, so the
+          {/* Sisyphus; the drawing and its hover animation live in index.css.
+              The two halves of the line share the rest of it equally, so the
               drawing sits exactly in the middle. On a phone the line stacks, and
               the drawing goes last. */}
           <div
             aria-hidden="true"
-            className="shrink-0 order-last sm:order-none bg-gray-400"
-            style={{
-              ...SISYPHUS,
-              maskImage: sisyphusMask,
-              WebkitMaskImage: sisyphusMask,
-              maskSize: '100% 100%',
-              WebkitMaskSize: '100% 100%',
-              maskRepeat: 'no-repeat',
-              WebkitMaskRepeat: 'no-repeat',
+            className={`sisyphus shrink-0 order-last sm:order-none${pushing ? ' is-pushing' : ''}`}
+            onPointerEnter={() => {
+              stopAtLoopEnd.current = false
+              setPushing(true)
+            }}
+            onPointerLeave={() => {
+              stopAtLoopEnd.current = true
+            }}
+            onAnimationIteration={() => {
+              if (stopAtLoopEnd.current) setPushing(false)
             }}
           />
           <div className="flex items-center gap-2 sm:flex-1 sm:justify-end">
