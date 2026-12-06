@@ -36,10 +36,12 @@ const Footer = ({ className = '' }: { className?: string }) => {
           {/* Sisyphus; the drawing and its hover animation live in index.css.
               The two halves of the line share the rest of it equally, so the
               drawing sits exactly in the middle. On a phone the line stacks, and
-              the drawing goes last. */}
+              the drawing goes last. Keep the space before the ${...}: Tailwind
+              reads class names out of this file as plain text, and a class glued
+              to the placeholder is never generated. */}
           <div
             aria-hidden="true"
-            className={`sisyphus shrink-0 order-last sm:order-none${pushing ? ' is-pushing' : ''}`}
+            className={`sisyphus shrink-0 order-last sm:order-none ${pushing ? 'is-pushing' : ''}`}
             onPointerEnter={() => {
               stopAtLoopEnd.current = false
               setPushing(true)
