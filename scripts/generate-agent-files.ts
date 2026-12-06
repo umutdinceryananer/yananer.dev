@@ -19,6 +19,7 @@ import path from 'node:path'
 import { profile } from '../src/data/profile'
 import { projects, type Project } from '../src/data/projects'
 import { privacy, privacyUpdated } from '../src/data/privacy'
+import { renderOldSchool } from './old-school'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PUBLIC_DIR = path.join(ROOT, 'public')
@@ -335,7 +336,9 @@ writeFileSync(path.join(PUBLIC_DIR, 'resume.json'), JSON.stringify(resume, null,
 writeFileSync(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemapXml)
 mkdirSync(path.join(PUBLIC_DIR, 'privacy'), { recursive: true })
 writeFileSync(path.join(PUBLIC_DIR, 'privacy', 'index.html'), privacyHtml)
+mkdirSync(path.join(PUBLIC_DIR, 'old-school'), { recursive: true })
+writeFileSync(path.join(PUBLIC_DIR, 'old-school', 'index.html'), renderOldSchool(GENERATED))
 
 console.log(
-  'Generated public/SKILL.md, public/llms.txt, public/resume.json, public/sitemap.xml, public/privacy/index.html',
+  'Generated public/SKILL.md, public/llms.txt, public/resume.json, public/sitemap.xml, public/privacy/index.html, public/old-school/index.html',
 )

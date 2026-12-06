@@ -18,8 +18,18 @@ const TopNav = ({ route }: { route: Route }) => {
       aria-label="Views"
       className="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 pt-8 pb-6"
     >
-      <div aria-hidden />
-      <div className="relative inline-grid grid-cols-2 bg-surface-1 border border-gray-800 rounded-full p-1">
+      {/* A real page, not a third tab: it leaves the app for the whole site as
+          plain HTML (public/old-school/, written by npm run gen). It fills the
+          left shoulder, opposite the toggle. On a phone the shoulders are too
+          narrow for the label, so it takes a row of its own under the pill. */}
+      <a
+        href="/old-school/"
+        data-ya="nav.oldschool"
+        className="row-start-2 col-span-3 justify-self-center sm:row-start-1 sm:col-start-1 sm:col-span-1 sm:justify-self-end inline-flex h-[38px] items-center rounded-full bg-surface-1 border border-gray-800 px-4 text-sm font-medium text-gray-400 hover:text-ink hover:border-accent-500 transition-colors"
+      >
+        Old-school version
+      </a>
+      <div className="row-start-1 col-start-2 relative inline-grid grid-cols-2 bg-surface-1 border border-gray-800 rounded-full p-1">
         {/* A single highlight that slides, instead of two backgrounds swapping.
             The grid keeps both columns exactly equal, so translating by whole
             multiples of the pill's own width always lands it on a tab — no
@@ -46,7 +56,7 @@ const TopNav = ({ route }: { route: Route }) => {
           </a>
         ))}
       </div>
-      <div className="justify-self-start">
+      <div className="row-start-1 col-start-3 justify-self-start">
         <ThemeToggle />
       </div>
     </nav>

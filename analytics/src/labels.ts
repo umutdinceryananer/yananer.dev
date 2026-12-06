@@ -39,6 +39,7 @@ const decisionTitle = (id: string) =>
 /** Names with no instance. */
 const PLAIN: Record<string, string> = {
   'nav.theme': 'Theme toggle',
+  'nav.oldschool': 'Nav — old-school version',
   'about.contact': 'Contact button',
   'about.mcp': '"Connect your AI" button',
   'about.tech.tooltip': 'Skills — "used here" dot',

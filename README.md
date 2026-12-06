@@ -81,7 +81,8 @@ yananer.dev/
 │   ├── SKILL.md                    # GENERATED — see `npm run gen`
 │   ├── llms.txt                    # GENERATED
 │   ├── resume.json                 # GENERATED
-│   └── privacy/index.html          # GENERATED — what the site measures
+│   ├── privacy/index.html          # GENERATED — what the site measures
+│   └── old-school/index.html       # GENERATED, the whole site as one plain page (nav link)
 ├── scripts/
 │   ├── generate-agent-files.ts     # Codegen for the generated files above
 │   ├── prerender.ts                # Puts the rendered app inside <div id="root">
