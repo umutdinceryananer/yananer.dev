@@ -37,8 +37,8 @@ client speaks MCP.
 - themis: Offline-first iOS exam-prep app for Turkey's HMGS law exam, live on the App Store (free download with a premium subscription). A NestJS / Prisma / PostgreSQL backend and a React content backoffice drive a two-way sync model (versioned content down, idempotent progress up); the SwiftUI client works fully offline with local GRDB storage. (live: https://apps.apple.com/app/id6777488979)
 
 ## What Umut is not good at yet
-- CUDA / GPU programming: Haven't trained on a GPU yet; zero hands-on so far, but genuinely keen to dive in.
-- Research depth: No research contribution yet; chasing at least a workshop paper.
+- CUDA / GPU programming: I train models on GPUs, but have not written CUDA-level code yet.
+- Research depth: No publication yet; first research work in progress.
 - Kubernetes: Deploy with Docker / Compose; no real k8s in production yet.
 - Advanced LLM internals: Shaky even on transformer internals; actively closing the gap.
 - Computer vision: Little hands-on vision work so far. Narrow interest in visual abstract reasoning (Bongard problems) and whether models fail at perception or at reasoning.

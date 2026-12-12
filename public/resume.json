@@ -28,14 +28,14 @@
     {
       "name": "SAS Institute",
       "position": "Associate Solutions Consultant",
-      "startDate": "2026-08",
+      "startDate": "2026-07",
       "summary": "Handle the technical side of platform delivery for public-sector clients, from deployment architecture and infrastructure constraints through to migration tooling and technical specification review, working with offshore engineering teams."
     },
     {
       "name": "SAS Institute",
       "position": "Junior Solutions Engineer",
       "startDate": "2025-04",
-      "endDate": "2026-08",
+      "endDate": "2026-06",
       "summary": "Delivered live technical demos and end-to-end PoCs (data pipelines, ML, RAG) to public-sector clients, scoping AI/GenAI use cases with their teams and presenting to senior decision-makers."
     },
     {
@@ -142,6 +142,12 @@
       "name": "scikit-learn",
       "keywords": [
         "Machine Learning"
+      ]
+    },
+    {
+      "name": "PyTorch",
+      "keywords": [
+        "Deep Learning"
       ]
     },
     {

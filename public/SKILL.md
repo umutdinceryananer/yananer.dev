@@ -239,8 +239,8 @@ Closed-source (private repo), so the code can't be inspected, but the app is liv
 ## What Umut is not good at yet
 Honest gaps he's actively working on (he'd rather you know):
 
-- CUDA / GPU programming: Haven't trained on a GPU yet; zero hands-on so far, but genuinely keen to dive in.
-- Research depth: No research contribution yet; chasing at least a workshop paper.
+- CUDA / GPU programming: I train models on GPUs, but have not written CUDA-level code yet.
+- Research depth: No publication yet; first research work in progress.
 - Kubernetes: Deploy with Docker / Compose; no real k8s in production yet.
 - Advanced LLM internals: Shaky even on transformer internals; actively closing the gap.
 - Computer vision: Little hands-on vision work so far. Narrow interest in visual abstract reasoning (Bongard problems) and whether models fail at perception or at reasoning.
