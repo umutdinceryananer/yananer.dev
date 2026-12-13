@@ -66,6 +66,8 @@ const nowBadgeClass: Record<string, string> = {
   'Early release': 'bg-amber-500/10 text-amber-300 border-amber-500/20',
   // Finished and no longer developed. Muted on purpose: it is not a warning.
   Archived: 'bg-gray-500/10 text-gray-300 border-gray-500/25',
+  // A reproduction's verdict: neither confirmed nor refuted, so no signal colour.
+  Inconclusive: 'bg-gray-500/10 text-gray-300 border-gray-500/25',
   Learning: 'bg-gray-500/10 text-gray-300 border-gray-500/25',
 }
 

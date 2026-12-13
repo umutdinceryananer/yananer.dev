@@ -64,6 +64,23 @@ Recovers what a chip computes from nothing but its mask layout. Seven verified s
   - .github/workflows/gates.yml — the subset of gates CI can run
 - NOTE: One gate is red on purpose: the register partition on the target is unresolved. Six grouping criteria disagree, and the repository reports the disagreement instead of picking a winner.
 
+### neurips2026-repro-repemp
+An attempt to reproduce one claim of another group's NeurIPS 2026 paper, "What Is Worth Representing?" (arXiv 2609.02322), for the NeurIPS 2026 x ML Intern Repro Hackathon. With no public code for the experiment, the simulation is written from the paper, and where the paper is silent the assumptions are written down and run as 12 combinations. Verdict: inconclusive. The direction of the claim holds in 3 of the 12 and reverses in the other 9. The rule for the verdict was committed before the main comparison was run.
+
+- Signal: ML research / hackathon paper reproduction
+- Repo: https://github.com/umutdinceryananer/neurips2026-repro-repemp
+- Live demo: https://huggingface.co/spaces/umutyananer/repro-wu-2609-02322
+- Tech: Python, NumPy, pytest
+- Start by reading:
+  - README.md — the verdict, the results against the paper, and what the paper leaves open
+  - SPEC.md — what the paper states, with page numbers, and every assumption made where it is silent
+  - NOTES.md — the tuning rules, every try, the gates, and the verdict rule written before the main run
+  - reproduce.py — the single entry point: every run and every table
+  - src/repro_wu/rules.py — the RepEmp, InfoGain and EnvEmp rules being compared
+  - src/repro_wu/beliefs.py — the belief tracker, the assumption the result depends on most
+  - results/verdict.md — all 12 combinations, with SEMs and a paired test per seed
+- NOTE: A hackathon reproduction of someone else's paper, not a publication. Claude Code wrote all the code and made the runs; Umut chose the paper and the claim and set the working rules, and left the design decisions of the second stage to a planning assistant (also Claude). One of the two checks against the paper's Table 6 failed, so no result here counts as verified.
+
 ### government-citizen-services-voice-agent
 A multilingual (TR/EN) AI voice agent for government services: a LangGraph agent over a bilingual RAG knowledge base, with ElevenLabs speech, a FastAPI + Twilio phone layer, and a Streamlit analytics dashboard.
 

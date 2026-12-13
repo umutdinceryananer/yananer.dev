@@ -258,6 +258,16 @@
       ]
     },
     {
+      "name": "neurips2026-repro-repemp",
+      "description": "An attempt to reproduce one claim of another group's NeurIPS 2026 paper, \"What Is Worth Representing?\" (arXiv 2609.02322), for the NeurIPS 2026 x ML Intern Repro Hackathon. With no public code for the experiment, the simulation is written from the paper, and where the paper is silent the assumptions are written down and run as 12 combinations. Verdict: inconclusive. The direction of the claim holds in 3 of the 12 and reverses in the other 9. The rule for the verdict was committed before the main comparison was run. (A hackathon reproduction of someone else's paper, not a publication. Claude Code wrote all the code and made the runs; Umut chose the paper and the claim and set the working rules, and left the design decisions of the second stage to a planning assistant (also Claude). One of the two checks against the paper's Table 6 failed, so no result here counts as verified.)",
+      "url": "https://github.com/umutdinceryananer/neurips2026-repro-repemp",
+      "keywords": [
+        "Python",
+        "NumPy",
+        "pytest"
+      ]
+    },
+    {
       "name": "government-citizen-services-voice-agent",
       "description": "A multilingual (TR/EN) AI voice agent for government services: a LangGraph agent over a bilingual RAG knowledge base, with ElevenLabs speech, a FastAPI + Twilio phone layer, and a Streamlit analytics dashboard. (A portfolio/demo system: the government back-office API is mocked, so it is not connected to real government services or live citizen data. The agent orchestration, RAG, and phone/voice plumbing are real; treat the end-to-end flow as a demonstration, not production.)",
       "url": "https://github.com/umutdinceryananer/government-citizen-services-voice-agent",
