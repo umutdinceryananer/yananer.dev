@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin, type UserConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { resolve } from 'path'
@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'fs'
 import { createHash } from 'crypto'
 import { profile } from './src/data/profile'
 import { projects } from './src/data/projects'
+import { getRepoStats } from './scripts/repo-stats'
 
 // Generate the <head> SEO/social meta + JSON-LD from the single source of truth
 // (src/data/profile.ts + src/data/projects.ts) so index.html can never drift
@@ -285,8 +286,18 @@ function cspInlineScriptHashes(): Plugin {
 // the bundle, and differs only where a server build has to: a fixed entry
 // filename, since the prerenderer imports it by name, and no public/ copy,
 // since nothing serves out of dist-ssr.
-export default defineConfig(({ isSsrBuild }) => ({
+export default defineConfig(async ({ isSsrBuild, mode }): Promise<UserConfig> => ({
   plugins: [react(), tailwindcss(), htmlHeadMeta(), cspInlineScriptHashes()],
+  define: {
+    // loadEnv reads the shell and the local .env files alike. The token stays
+    // in this process: only the looked-up numbers go into the bundle.
+    __REPO_STATS__: JSON.stringify(
+      await getRepoStats(
+        projects.flatMap((p) => p.repo ?? []),
+        loadEnv(mode, __dirname, 'GITHUB_TOKEN').GITHUB_TOKEN?.trim(),
+      ),
+    ),
+  },
   base: '/',
   build: {
     outDir: isSsrBuild ? 'dist-ssr' : 'dist',

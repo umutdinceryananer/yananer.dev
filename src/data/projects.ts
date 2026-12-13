@@ -32,6 +32,12 @@ export interface Project {
   kind: 'repo' | 'oss-contribution'
   /** Repo URL, or the PR URL for an oss-contribution. Omitted for private work. */
   repoUrl?: string
+  /**
+   * Optional "owner/name". When set, the card also shows the repo's stars,
+   * language and last push, looked up on GitHub at build time (scripts/repo-stats.ts).
+   * Only for public repos of my own: not private ones, not forks.
+   */
+  repo?: string
   oneLiner: string
   /** The "angle" this project demonstrates, e.g. "quant / backend systems". */
   signal: string
@@ -76,6 +82,7 @@ export const projects: Project[] = [
     name: 'asic-reverse-engineering',
     kind: 'repo',
     repoUrl: 'https://github.com/umutdinceryananer/asic-reverse-engineering',
+    repo: 'umutdinceryananer/asic-reverse-engineering',
     oneLiner:
       'Recovers what a chip computes from nothing but its mask layout. Seven verified stages turn the unlabelled GDS polygons of an ASIC back into a circuit: cells recognised by geometric fingerprint, wiring traced into a netlist and checked by a second, independent extractor, registers and logic cones worked out. Bounded model checking then solves for the 121-bit input sequence that raises the success flag, and a separate simulator replays it to read the answer off the output bus. Solved the Jane Street 2026 ASIC puzzle: the chip prints "(* TWO STARS *)".',
     signal: 'hardware reverse engineering / formal verification',
@@ -102,6 +109,7 @@ export const projects: Project[] = [
     name: 'government-citizen-services-voice-agent',
     kind: 'repo',
     repoUrl: 'https://github.com/umutdinceryananer/government-citizen-services-voice-agent',
+    repo: 'umutdinceryananer/government-citizen-services-voice-agent',
     oneLiner:
       'A multilingual (TR/EN) AI voice agent for government services: a LangGraph agent over a bilingual RAG knowledge base, with ElevenLabs speech, a FastAPI + Twilio phone layer, and a Streamlit analytics dashboard.',
     signal: 'applied LLM / agent engineering',
@@ -125,6 +133,7 @@ export const projects: Project[] = [
     name: 'fx-risk-engine',
     kind: 'repo',
     repoUrl: 'https://github.com/umutdinceryananer/fx-risk-engine',
+    repo: 'umutdinceryananer/fx-risk-engine',
     oneLiner:
       "A real-data FX risk service that aggregates multi-currency positions into a base currency and computes portfolio value, daily P&L, currency exposure, and ±10% what-if scenarios.",
     signal: 'quant / backend systems',
@@ -148,6 +157,7 @@ export const projects: Project[] = [
     name: 'my-game-theory-lab',
     kind: 'repo',
     repoUrl: 'https://github.com/umutdinceryananer/my-game-theory-lab',
+    repo: 'umutdinceryananer/my-game-theory-lab',
     oneLiner:
       "An Iterated Prisoner's Dilemma lab: configure payoff matrices and error rates, run tournaments between strategies, evolve genetic strategies, and inspect results with tables and heatmaps.",
     signal: 'game theory + algorithms / frontend engineering',
@@ -172,6 +182,7 @@ export const projects: Project[] = [
     name: 'mobile-game-analytics-pipeline',
     kind: 'repo',
     repoUrl: 'https://github.com/umutdinceryananer/mobile-game-analytics-pipeline',
+    repo: 'umutdinceryananer/mobile-game-analytics-pipeline',
     oneLiner:
       'A mobile-game user-acquisition analytics pipeline: SQL-driven KPIs, funnel + ROAS by channel, D1/D7 retention cohorts, and a churn model (Logistic Regression + XGBoost) on DuckDB, with a Tableau story.',
     signal: 'data engineering / ML',
@@ -219,6 +230,7 @@ export const projects: Project[] = [
     name: 'spotify-playlist-watcher',
     kind: 'repo',
     repoUrl: 'https://github.com/umutdinceryananer/spotify-playlist-watcher',
+    repo: 'umutdinceryananer/spotify-playlist-watcher',
     oneLiner:
       'A scheduled service that watches public Spotify playlists for newly added tracks and sends a Telegram notification with an LLM-generated emotional/sentiment read of each track. Fully automated, zero-ops.',
     signal: 'applied LLM / automation',
@@ -238,6 +250,7 @@ export const projects: Project[] = [
     name: 'slack-workflow-engine',
     kind: 'repo',
     repoUrl: 'https://github.com/umutdinceryananer/slack-workflow-engine',
+    repo: 'umutdinceryananer/slack-workflow-engine',
     oneLiner:
       'A config-driven Slack bot for multi-step approval workflows (refund / expense / PTO) with modals, multi-level approvers, database persistence, and structured logging.',
     signal: 'backend systems / workflow orchestration',
@@ -257,6 +270,7 @@ export const projects: Project[] = [
     name: 'nightlightd',
     kind: 'repo',
     repoUrl: 'https://github.com/umutdinceryananer/nightlightd',
+    repo: 'umutdinceryananer/nightlightd',
     oneLiner:
       'A zero-config screen colour-temperature daemon for X11, in Rust: it reads your timezone to schedule warmth by solar elevation, refuses to run twice, and survives suspend/resume. A five-crate workspace — a pure core library and the daemon itself, plus three front-ends that drive it over D-Bus: a tray icon, an f.lux-style egui panel, and a ratatui dashboard. Released and iterating, with a .deb package, an AUR package, and fully static musl binaries on every release (a redshift / gammastep alternative).',
     signal: 'systems programming / Rust / Linux daemon + D-Bus IPC',
@@ -285,6 +299,7 @@ export const projects: Project[] = [
     name: 'yananer.dev',
     kind: 'repo',
     repoUrl: 'https://github.com/umutdinceryananer/yananer.dev',
+    repo: 'umutdinceryananer/yananer.dev',
     oneLiner:
       "This portfolio site itself, built to be read by AI agents as well as people. Its remote MCP server, a Cloudflare Worker, lets a visitor point their own Claude or ChatGPT at it and ask questions instead of reading the page: list and inspect the projects, get one recommended for an interest, map the work against a job description, have a design decision explained, or run a real Iterated Prisoner's Dilemma tournament on the vendored my-game-theory-lab engine. One set of TypeScript data modules feeds the prerendered React page, its JSON-LD, the generated SKILL.md, llms.txt and resume.json, and the MCP tools, so none of them can drift from the others. Analytics are first-party: a small tracker, a Pages Function collector writing to D1, and a separate Worker with a private dashboard, its own MCP endpoint and a weekly summary push.",
     signal: 'remote MCP server / agent-readable portfolio',
