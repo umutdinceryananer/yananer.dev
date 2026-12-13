@@ -63,11 +63,7 @@ async function lookup(repo: string, token?: string): Promise<RepoStats | null> {
       console.warn(`GitHub stats: ${repo} answered in an unexpected shape; its card goes without.`)
       return null
     }
-    return {
-      stars: d.stargazers_count,
-      language: typeof d.language === 'string' ? d.language : null,
-      pushedAt: d.pushed_at,
-    }
+    return { stars: d.stargazers_count, pushedAt: d.pushed_at }
   } catch (e) {
     // The name only, never the message: for a malformed token, fetch quotes the
     // whole Authorization header in it.

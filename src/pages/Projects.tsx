@@ -52,7 +52,6 @@ const RepoStatsLine = ({ repo }: { repo?: string }) => {
           <span className="sr-only">{stats.stars === 1 ? 'star' : 'stars'}</span>
         </span>
       )}
-      {stats.language && <span>{stats.language}</span>}
       <span>Updated {pushedFormat.format(new Date(stats.pushedAt))}</span>
     </p>
   )
@@ -282,7 +281,7 @@ const ProjectCard = ({
           no word that they open a new tab. The visible word leads each name, so
           voice control still finds it by what is on screen. */}
       {(p.repoUrl || p.liveDemoUrl || hasDecisions || hasArchitecture) && (
-        <div className="mt-auto flex flex-wrap gap-2 pt-2">
+        <div className="mt-auto flex flex-wrap gap-2">
           {p.repoUrl && (
             <a
               data-ya="work.card.repo"

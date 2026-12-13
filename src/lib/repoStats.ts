@@ -1,4 +1,4 @@
-// Stars, language and last push for the projects that name a `repo`.
+// Stars and last push for the projects that name a `repo`.
 //
 // Fetched from GitHub at build time (scripts/repo-stats.ts) and written into
 // the bundle by vite.config.ts, so a visitor's browser never asks GitHub for
@@ -7,7 +7,6 @@
 
 export interface RepoStats {
   stars: number
-  language: string | null
   /** ISO timestamp of the last push to any branch. */
   pushedAt: string
 }

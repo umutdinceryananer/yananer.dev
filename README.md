@@ -87,7 +87,7 @@ yananer.dev/
 │       └── sisyphus.png            # Pixel art at the foot of that page
 ├── scripts/
 │   ├── generate-agent-files.ts     # Codegen for the generated files above
-│   ├── repo-stats.ts               # GitHub stars, language and last push, at build time
+│   ├── repo-stats.ts               # GitHub stars and last push, at build time
 │   ├── prerender.ts                # Puts the rendered app inside <div id="root">
 │   └── audit-analytics.ts          # Build-time checks; throws on silent failures
 ├── functions/

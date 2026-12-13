@@ -33,8 +33,8 @@ export interface Project {
   /** Repo URL, or the PR URL for an oss-contribution. Omitted for private work. */
   repoUrl?: string
   /**
-   * Optional "owner/name". When set, the card also shows the repo's stars,
-   * language and last push, looked up on GitHub at build time (scripts/repo-stats.ts).
+   * Optional "owner/name". When set, the card also shows the repo's stars
+   * and last push, looked up on GitHub at build time (scripts/repo-stats.ts).
    * Only for public repos of my own: not private ones, not forks.
    */
   repo?: string
