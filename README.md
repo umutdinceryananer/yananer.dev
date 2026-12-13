@@ -87,6 +87,7 @@ yananer.dev/
 │       └── sisyphus.png            # Pixel art at the foot of that page
 ├── scripts/
 │   ├── generate-agent-files.ts     # Codegen for the generated files above
+│   ├── repo-stats.ts               # GitHub stars and last push, at build time
 │   ├── prerender.ts                # Puts the rendered app inside <div id="root">
 │   └── audit-analytics.ts          # Build-time checks; throws on silent failures
 ├── functions/
@@ -107,6 +108,7 @@ yananer.dev/
 │   ├── lib/
 │   │   ├── analytics/              # Wire contract, session identity, tracker
 │   │   ├── useContributions.ts     # GitHub contribution data
+│   │   ├── repoStats.ts            # The numbers from scripts/repo-stats.ts, for the cards
 │   │   ├── useLatestRelease.ts     # Live release tag for actively-released repos
 │   │   ├── useDialogTransition.ts  # Dialog enter/exit + shared dialog chrome
 │   │   ├── useSwapTransition.ts    # View cross-fade + shared classes
